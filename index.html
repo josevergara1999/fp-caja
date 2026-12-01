@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><meta name="build" content="b20261201fy"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
+<head><meta name="build" content="b20261201fz"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://cvytwyvaxccbcpfqezlr.supabase.co; img-src 'self' data:; media-src blob: mediastream:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -43,6 +43,18 @@ textarea{font-size:15px;letter-spacing:0;text-align:left;padding:10px}
 .msg{padding:14px;border-radius:14px;margin-bottom:12px;font-weight:600}
 .msg.e{background:#fdeaee;color:var(--mal)}.msg.g{background:#e3f6ee;color:var(--ok)}
 video{width:100%;border-radius:14px;background:#000;aspect-ratio:1}
+.vw{position:relative}.vw video{display:block}
+.gd{position:absolute;inset:0;pointer-events:none}
+.gd i{position:absolute;width:46px;height:46px;border:4px solid #fff;filter:drop-shadow(0 0 4px rgba(0,0,0,.45));transition:border-color .2s}
+.gd .a{left:16%;top:16%;border-right:0;border-bottom:0;border-radius:14px 0 0 0}
+.gd .b{right:16%;top:16%;border-left:0;border-bottom:0;border-radius:0 14px 0 0}
+.gd .c{left:16%;bottom:16%;border-right:0;border-top:0;border-radius:0 0 0 14px}
+.gd .d{right:16%;bottom:16%;border-left:0;border-top:0;border-radius:0 0 14px 0}
+.gd u{position:absolute;left:18%;right:18%;top:18%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#5cf0b4,transparent);box-shadow:0 0 10px #5cf0b4;animation:gdl 1.8s ease-in-out infinite alternate}
+@keyframes gdl{to{top:80%}}
+.gt{position:absolute;left:0;right:0;bottom:9px;text-align:center;color:#fff;font:600 13px/1.2 Outfit,system-ui,sans-serif;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+@media(prefers-reduced-motion:reduce){.gd u{animation:none;top:50%}}
+
 .tag{display:inline-block;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:700}
 .tag.a{background:#e3f6ee;color:var(--ok)}.tag.u{background:#eef1f9;color:var(--mu)}
 .link{background:none;color:var(--mu);font-size:14px;padding:8px;font-weight:500;border:0;box-shadow:none}
@@ -225,7 +237,7 @@ function pintar() {
       <button data-k="b">⌫</button><button data-k="0">0</button><button data-k="ok" class="pri">Entrar</button></div>`;
   } else if (S.vista === "buscar") {
     H(S.yo.programa,"Atiende: "+S.yo.cajero); h = `<div style="height:96px"></div>${m}
-      <div class="card ${S.cam ? "" : "hide"}"><video id="v" playsinline muted></video>
+      <div class="card ${S.cam ? "" : "hide"}"><div class="vw"><video id="v" playsinline muted></video><div class="gd"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><u></u></div><div class="gt">Apunta al QR del cliente</div></div>
         <button class="link" data-a="cerrarcam">Cerrar cámara</button></div>
       <button class="pri" data-a="cam" ${S.cam ? "style='display:none'" : ""}>${ic("scan")} Escanear QR del cliente</button>
       <div class="card" style="margin-top:14px"><div class="sub" style="margin-bottom:8px">O escribe su código de 6 dígitos</div>
