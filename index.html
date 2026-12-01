@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><meta name="build" content="b20261201fx"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
+<head><meta name="build" content="b20261201fy"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://cvytwyvaxccbcpfqezlr.supabase.co; img-src 'self' data:; media-src blob: mediastream:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -118,7 +118,7 @@ function off(){var e=document.getElementById("fx");if(e)e.classList.remove("on")
 var FX={unlock:unlock,
  scan:function(){vib(25);n(880,0,.09,{to:1320,v:.14});n(1320,.07,.07,{v:.08})},
  found:function(){vib([30,40,30]);n(660,0,.12,{v:.15,type:"triangle"});n(990,.09,.16,{v:.16,type:"triangle"})},
- wait:function(t){clearTimeout(wt);var my=++cur;wt=setTimeout(function(){if(my!==cur)return;show("w",t||"Confirmando…","")},140);
+ wait:function(t,dl){clearTimeout(wt);var my=++cur;wt=setTimeout(function(){if(my!==cur)return;show("w",t||"Confirmando…","")},dl==null?140:dl);
   stopTick();tk=setInterval(function(){n(1040,0,.03,{v:.035,type:"triangle"})},720)},
  hide:function(){cur++;clearTimeout(wt);clearTimeout(ht);stopTick();off()},
  ok:function(t,d,o){o=o||{};FX.hide();var big=!!o.big;show("o",t,d,big);
@@ -289,9 +289,11 @@ async function entrar() {
 async function identificar(ident) {
   if (busy) return; busy = true;
   if (ident.qr) FX.scan();
-  FX.wait("Leyendo código…");
+  FX.wait("Buscando cliente…", 0);
+  const t0 = Date.now();
   try {
     const est = await api("/api/fp/caja/buscar", ident);
+    const falta = 550 - (Date.now() - t0); if (falta > 0) await new Promise(r => setTimeout(r, falta));
     FX.hide(); FX.found();
     pararCam(); set({ vista: "socio", socio: est, ident, cam: false, msg: null, nota: "", clave: crypto.randomUUID() });
   } catch (e) { FX.err(e.status === 401 ? "Sesión terminada" : e.message); if (e.status === 401) set({ vista: "pin", msg: { t: "Tu sesión terminó. Entra de nuevo", tipo: "e" } }); else aviso(e.message, "e"); }
@@ -303,9 +305,11 @@ async function identificar(ident) {
 async function accion(a) {
   if (busy) return; busy = true;
   const ruta = { sellar: "sellar", canjear: "canjear", cupon: "cupon" }[a];
-  FX.wait(a === "sellar" ? "Sumando sello…" : a === "canjear" ? "Canjeando premio…" : "Aplicando descuento…");
+  FX.wait(a === "sellar" ? "Sumando sello…" : a === "canjear" ? "Canjeando premio…" : "Aplicando descuento…", 0);
+  const t0 = Date.now();
   try {
     const r = await api("/api/fp/caja/" + ruta, { ...S.ident, idem: S.clave + ":" + a, disp: disp(), nota: (S.nota || "").trim() });
+    const falta = 500 - (Date.now() - t0); if (falta > 0) await new Promise(r => setTimeout(r, falta));
     const m = r.ok === false ? motivo(r) : null;
     S.socio = r.estado || S.socio;
     if (!m) S.nota = "";
