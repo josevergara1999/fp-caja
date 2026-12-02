@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><meta name="build" content="b20261201fz"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
+<head><meta name="build" content="b20261201ga"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://cvytwyvaxccbcpfqezlr.supabase.co; img-src 'self' data:; media-src blob: mediastream:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -53,7 +53,11 @@ video{width:100%;border-radius:14px;background:#000;aspect-ratio:1}
 .gd u{position:absolute;left:18%;right:18%;top:18%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#5cf0b4,transparent);box-shadow:0 0 10px #5cf0b4;animation:gdl 1.8s ease-in-out infinite alternate}
 @keyframes gdl{to{top:80%}}
 .gt{position:absolute;left:0;right:0;bottom:9px;text-align:center;color:#fff;font:600 13px/1.2 Outfit,system-ui,sans-serif;text-shadow:0 1px 4px rgba(0,0,0,.7)}
-@media(prefers-reduced-motion:reduce){.gd u{animation:none;top:50%}}
+.lz{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,40,.42);color:#fff;font:700 15px/1.2 Outfit,system-ui,sans-serif;z-index:2}
+.lz span{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.3);border-top-color:#5cf0b4;animation:lzs .8s linear infinite}
+@keyframes lzs{to{transform:rotate(360deg)}}
+.vw.frz .lz{display:flex;animation:fpin .15s ease both}.vw.frz .gd u{display:none}.vw.frz .gd i{border-color:#5cf0b4}.vw.frz .gt{display:none}
+@media(prefers-reduced-motion:reduce){.gd u{animation:none;top:50%}.lz span{animation-duration:1.6s}}
 
 .tag{display:inline-block;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:700}
 .tag.a{background:#e3f6ee;color:var(--ok)}.tag.u{background:#eef1f9;color:var(--mu)}
@@ -237,7 +241,7 @@ function pintar() {
       <button data-k="b">⌫</button><button data-k="0">0</button><button data-k="ok" class="pri">Entrar</button></div>`;
   } else if (S.vista === "buscar") {
     H(S.yo.programa,"Atiende: "+S.yo.cajero); h = `<div style="height:96px"></div>${m}
-      <div class="card ${S.cam ? "" : "hide"}"><div class="vw"><video id="v" playsinline muted></video><div class="gd"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><u></u></div><div class="gt">Apunta al QR del cliente</div></div>
+      <div class="card ${S.cam ? "" : "hide"}"><div class="vw"><video id="v" playsinline muted></video><div class="gd"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><u></u></div><div class="gt">Apunta al QR del cliente</div><div class="lz"><span></span>Leyendo código…</div></div>
         <button class="link" data-a="cerrarcam">Cerrar cámara</button></div>
       <button class="pri" data-a="cam" ${S.cam ? "style='display:none'" : ""}>${ic("scan")} Escanear QR del cliente</button>
       <div class="card" style="margin-top:14px"><div class="sub" style="margin-bottom:8px">O escribe su código de 6 dígitos</div>
@@ -300,7 +304,7 @@ async function entrar() {
 
 async function identificar(ident) {
   if (busy) return; busy = true;
-  if (ident.qr) FX.scan();
+  if (ident.qr) { FX.scan(); const vw = document.querySelector(".vw"), vv = $("#v"); if (vv) { try { vv.pause(); } catch {} } if (vw) vw.classList.add("frz"); }
   FX.wait("Buscando cliente…", 0);
   const t0 = Date.now();
   try {
@@ -308,7 +312,7 @@ async function identificar(ident) {
     const falta = 550 - (Date.now() - t0); if (falta > 0) await new Promise(r => setTimeout(r, falta));
     FX.hide(); FX.found();
     pararCam(); set({ vista: "socio", socio: est, ident, cam: false, msg: null, nota: "", clave: crypto.randomUUID() });
-  } catch (e) { FX.err(e.status === 401 ? "Sesión terminada" : e.message); if (e.status === 401) set({ vista: "pin", msg: { t: "Tu sesión terminó. Entra de nuevo", tipo: "e" } }); else aviso(e.message, "e"); }
+  } catch (e) { if (ident.qr) { const vw = document.querySelector(".vw"), vv = $("#v"); if (vw) vw.classList.remove("frz"); if (vv) { try { vv.play(); } catch {} } } FX.err(e.status === 401 ? "Sesión terminada" : e.message); if (e.status === 401) set({ vista: "pin", msg: { t: "Tu sesión terminó. Entra de nuevo", tipo: "e" } }); else aviso(e.message, "e"); }
   busy = false;
 }
 
