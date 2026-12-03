@@ -385,7 +385,7 @@ async function accion(a) {
     else FX.ok("Descuento aplicado", "");
     if (m) aviso(m, "e");
     else aviso(a === "sellar" ? (r.repetido ? "Ese sello ya estaba registrado" : "Sello sumado ✓") : a === "canjear" ? "Premio canjeado: " + (r.premio || "") : "Descuento aplicado ✓", "ok");
-  } catch (e) { FX.err(e.message); aviso(e.message, "e"); }
+  } catch (e) { FX.err(e.status === 401 ? "Sesión terminada" : e.message); if (e.status === 401) set({ vista: "pin", msg: { t: "Tu sesión terminó. Entra de nuevo", tipo: "e" } }); else aviso(e.message, "e"); }
   busy = false;
 }
 function motivo(r) {
