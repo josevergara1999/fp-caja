@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><meta name="build" content="b20261203aa"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
+<head><meta name="build" content="b20261203ab"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://cvytwyvaxccbcpfqezlr.supabase.co; img-src 'self' data:; media-src blob: mediastream:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -389,7 +389,7 @@ async function accion(a) {
   busy = false;
 }
 function motivo(r) {
-  return ({ muy_pronto: "Este cliente ya sumó un sello. Faltan " + falta(r.faltan_min || 0), faltan: "Todavía le faltan " + r.faltan + " sellos", pausado: "El programa está pausado", ya_usado: "Este descuento ya se usó", ya_anulado: "Este descuento fue anulado" })[r.motivo] || "No se pudo completar";
+  return ({ muy_pronto: "Este cliente ya sumó un sello. Faltan " + falta(r.faltan_min || 0), faltan: "Todavía le faltan " + r.faltan + " sellos", tarjeta_completa: "La tarjeta ya está completa. Canjea el premio", pausado: "El programa está pausado", ya_usado: "Este descuento ya se usó", ya_anulado: "Este descuento fue anulado" })[r.motivo] || "No se pudo completar";
 }
 
 // ── Cámara ──
