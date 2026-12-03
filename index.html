@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="es">
-<head><meta name="build" content="b20261203ac"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
+<head><meta name="build" content="b20261203ad"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://cvytwyvaxccbcpfqezlr.supabase.co; img-src 'self' data:; media-src blob: mediastream:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141f6e">
 <title>Caja</title>
 <link rel="manifest" id="mf">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<style>
+<style>html{touch-action:manipulation}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--az:#1c2a8a;--az2:#2f44d6;--bg:#eef1f9;--tx:#1a1f36;--mu:#6b7390;--bd:#e3e7f3;--ok:#14935f;--mal:#d23b4f;--am:#c98a0b}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:-apple-system,Segoe UI,Roboto,Inter,sans-serif;-webkit-font-smoothing:antialiased}
@@ -61,7 +61,7 @@ video{width:100%;border-radius:14px;background:#000;aspect-ratio:1}
 
 .tag{display:inline-block;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:700}
 .tag.a{background:#e3f6ee;color:var(--ok)}.tag.u{background:#eef1f9;color:var(--mu)}
-.link{background:none;color:var(--mu);font-size:14px;padding:8px;font-weight:500;border:0;box-shadow:none}
+.link{background:none;color:var(--mu);font-size:14px;padding:14px 12px;min-height:44px;font-weight:500;border:0;box-shadow:none}
 .hide{display:none}
 .i{width:1.2em;height:1.2em;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 html[data-s="0"] .sk-m{display:none}html[data-s="1"] .sk-l{display:none}.sk{background:linear-gradient(90deg,#d3d9ee 25%,#eef1fb 50%,#d3d9ee 75%);background-size:200% 100%;animation:skm 1.3s ease-in-out infinite;border-radius:10px;display:block}@keyframes skm{to{background-position:-200% 0}}@keyframes fpin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes fpfade{from{opacity:0}to{opacity:1}}.skc{animation:fpfade .25s ease both}#app.ent>.top,#app.ent .wrap>*,#app.ent .pg>*,#app.ent>.card,#app.ent>.pg>*{animation:fpfade .26s ease-out both}#app.ent .wrap>*:nth-child(1),#app.ent .pg>*:nth-child(1){animation-delay:0.00s}#app.ent .wrap>*:nth-child(2),#app.ent .pg>*:nth-child(2){animation-delay:0.05s}#app.ent .wrap>*:nth-child(3),#app.ent .pg>*:nth-child(3){animation-delay:0.10s}#app.ent .wrap>*:nth-child(4),#app.ent .pg>*:nth-child(4){animation-delay:0.15s}#app.ent .wrap>*:nth-child(5),#app.ent .pg>*:nth-child(5){animation-delay:0.20s}#app.ent .wrap>*:nth-child(6),#app.ent .pg>*:nth-child(6){animation-delay:0.25s}#app.ent .wrap>*:nth-child(7),#app.ent .pg>*:nth-child(7){animation-delay:0.30s}#app.ent .wrap>*:nth-child(8),#app.ent .pg>*:nth-child(8){animation-delay:0.35s}#app.ent .wrap>*:nth-child(9),#app.ent .pg>*:nth-child(9){animation-delay:0.40s}#app.ent .wrap>*:nth-child(10),#app.ent .pg>*:nth-child(10){animation-delay:0.45s}#app.ent .wrap>*:nth-child(n+11),#app.ent .pg>*:nth-child(n+11){animation-delay:.5s}@media(prefers-reduced-motion:reduce){.skc,#app#app.ent>.top,#app.ent .wrap>*,#app.ent .pg>*,#app.ent>.card{animation:none!important}}@media(prefers-reduced-motion:reduce){.sk{animation:none}}
@@ -243,7 +243,7 @@ async function api(path, body) {
     d = await r.json().catch(() => ({}));
   } catch (x) {
     if (x && x.name === "AbortError") { const e = new Error("No hay respuesta del servidor. Revisa tu conexión e intenta de nuevo"); e.status = 0; throw e; }
-    throw x;
+    throw (x && /failed to fetch|networkerror|load failed/i.test(x.message || "")) ? new Error("Sin conexión. Revisa tu internet e intenta de nuevo") : x;
   } finally { clearTimeout(to); }
   if (!r.ok) { if (r.status === 401) localStorage.removeItem(TK); const e = new Error(d.error || "Error " + r.status); e.status = r.status; throw e; }
   if (d.token) localStorage.setItem(TK, d.token);
@@ -266,13 +266,16 @@ function histHtml() {
   const hora = iso => new Date(iso).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", timeZone: "America/Santiago" });
   const filas = L.length ? L.map(x => `<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--bd)">
       <div style="font-weight:700;color:var(--mu);min-width:46px">${hora(x.hora)}</div>
-      <div style="flex:1;min-width:0"><div style="font-weight:600">${esc(x.nombre)} <span class="sub" style="margin:0">· ${esc(x.codigo)}</span></div>
+      <div style="flex:1;min-width:0"><div style="font-weight:600">${esc(x.nombre)}</div>
       <div class="sub" style="margin:2px 0 0">${TIPO[x.tipo] || x.tipo}${x.nota ? " · " + esc(x.nota) : ""}</div></div></div>`).join("")
-    : `<div class="sub" style="margin:8px 0 0">Todavía no has registrado nada hoy.</div>`;
+    : `<div class="sub" style="margin:8px 0 0">${S.histErr ? "No se pudo cargar el historial. Revisa tu conexión." : "Todavía no has registrado nada hoy."}</div>`;
   return `<div class="card" style="margin-top:14px"><div style="font-weight:800;margin-bottom:4px">Historial de hoy <span class="sub" style="margin:0">· ${L.length} ${L.length === 1 ? "escaneo" : "escaneos"}</span></div>${filas}</div>`;
 }
 async function cargarHist() {
-  try { const r = await api("/api/fp/caja/historial"); S.hist = r.items || []; if (S.vista === "buscar") pintar(); } catch {}
+  try { const r = await api("/api/fp/caja/historial"); S.hist = r.items || []; S.histErr = false; } catch { S.histErr = true; }
+  if (S.vista !== "buscar") return;
+  const h = document.getElementById("hist");
+  if (h) h.innerHTML = histHtml(); else pintar();
 }
 var PON={sk:true,t:Date.now(),tm:0};
 function poner(h,isSk,cb){var app=document.getElementById("app");clearTimeout(PON.tm);
@@ -296,7 +299,7 @@ function pintar() {
       <div class="card" style="margin-top:14px"><div class="sub" style="margin-bottom:8px">O escribe su código de 6 dígitos</div>
         <input id="c6" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off">
         <div style="height:10px"></div><button data-a="buscar6">Buscar</button></div>
-      ${histHtml()}
+      <div id="hist">${histHtml()}</div>
       <button class="link" data-a="salir">Cerrar sesión</button>`;
   } else if (S.vista === "socio") {
     const e = S.socio, meta = e.meta;
