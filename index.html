@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><meta name="build" content="b20261203ae"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
+<head><meta name="build" content="b20261203af"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://cvytwyvaxccbcpfqezlr.supabase.co; img-src 'self' data:; media-src blob: mediastream:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -363,7 +363,7 @@ async function identificar(ident) {
     const est = await api("/api/fp/caja/buscar", ident);
     const falta = 550 - (Date.now() - t0); if (falta > 0) await new Promise(r => setTimeout(r, falta));
     FX.hide(); FX.found();
-    pararCam(); set({ vista: "socio", socio: est, ident, cam: false, msg: null, nota: "", clave: crypto.randomUUID() });
+    pararCam(); set({ vista: "socio", socio: est, ident: (est.socio && est.socio.codigo6 ? { codigo6: est.socio.codigo6 } : ident), cam: false, msg: null, nota: "", clave: crypto.randomUUID() });
   } catch (e) { if (ident.qr) { const vw = document.querySelector(".vw"), vv = $("#v"); if (vw) vw.classList.remove("frz"); if (vv) { try { vv.play(); } catch {} } } FX.err(e.status === 401 ? "Sesión terminada" : e.message); if (e.status === 401) set({ vista: "pin", msg: { t: "Tu sesión terminó. Entra de nuevo", tipo: "e" } }); else aviso(e.message, "e"); }
   busy = false;
 }
