@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><meta name="build" content="b20261201gc"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
+<head><meta name="build" content="b20261203aa"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://cvytwyvaxccbcpfqezlr.supabase.co; img-src 'self' data:; media-src blob: mediastream:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -236,8 +236,15 @@ function disp() {
 
 async function api(path, body) {
   const tok = localStorage.getItem(TK);
-  const r = await fetch(API + path, { method: body ? "POST" : "GET", headers: { ...(body ? { "Content-Type": "application/json" } : {}), ...(tok ? { Authorization: "Bearer " + tok } : {}) }, body: body ? JSON.stringify(body) : undefined });
-  const d = await r.json().catch(() => ({}));
+  const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 15000);
+  let r, d;
+  try {
+    r = await fetch(API + path, { method: body ? "POST" : "GET", headers: { ...(body ? { "Content-Type": "application/json" } : {}), ...(tok ? { Authorization: "Bearer " + tok } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: ac.signal });
+    d = await r.json().catch(() => ({}));
+  } catch (x) {
+    if (x && x.name === "AbortError") { const e = new Error("No hay respuesta del servidor. Revisa tu conexión e intenta de nuevo"); e.status = 0; throw e; }
+    throw x;
+  } finally { clearTimeout(to); }
   if (!r.ok) { if (r.status === 401) localStorage.removeItem(TK); const e = new Error(d.error || "Error " + r.status); e.status = r.status; throw e; }
   if (d.token) localStorage.setItem(TK, d.token);
   return d;
@@ -305,8 +312,8 @@ function pintar() {
       <div class="card"><label style="display:block;font-weight:600;margin-bottom:6px">${ic("note")} Detalle de la compra (opcional)</label>
         <textarea id="nota" rows="2" maxlength="300" placeholder="Ej: bolsa de alimento 15 kg y un juguete" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:2px solid var(--bd)">${esc(S.nota || "")}</textarea>
         <div class="sub" style="margin:6px 0 0">Se guarda junto con el sello, el premio o el descuento.</div></div>
-      <button class="ok" data-a="sellar" ${e.puedeSellar ? "" : "disabled"}>${e.puedeSellar ? ic("plus") + " Sumar sello" : "Ya sumó hace poco: faltan " + falta(e.faltanMin)}</button>
-      <div style="height:10px"></div>
+      ${e.puedeCanjear ? "" : `<button class="ok" data-a="sellar" ${e.puedeSellar ? "" : "disabled"}>${e.puedeSellar ? ic("plus") + " Sumar sello" : "Ya sumó hace poco: faltan " + falta(e.faltanMin)}</button>
+      <div style="height:10px"></div>`}
       ${e.puedeCanjear ? `<button class="gold" data-a="canjear">${ic("gift")} Canjear premio</button><div style="height:10px"></div>` : ""}
       <button data-a="volver">Atender a otro cliente</button>`;
   }
@@ -386,8 +393,10 @@ function motivo(r) {
 }
 
 // ── Cámara ──
+let ultQR = { q: "", t: 0 };
 async function arrancarCam() {
-  const v = $("#v"); if (!v || stream) return;
+  const v = $("#v"); if (!v) return;
+  if (stream) { if (v.srcObject !== stream) { v.srcObject = stream; } try { v.play(); } catch {} return; }
   if (!("BarcodeDetector" in window)) { set({ cam: false }); return aviso("Este navegador no lee QR. Escribe el código de 6 dígitos", "e"); }
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
@@ -395,7 +404,14 @@ async function arrancarCam() {
     const det = new BarcodeDetector({ formats: ["qr_code"] });
     scanTimer = setInterval(async () => {
       if (busy || !$("#v")) return;
-      try { const r = await det.detect($("#v")); if (r[0] && /^FP1\./.test(r[0].rawValue)) identificar({ qr: r[0].rawValue }); } catch {}
+      try {
+        const r = await det.detect($("#v"));
+        if (r[0] && /^FP1\./.test(r[0].rawValue)) {
+          const q = r[0].rawValue, ahora = Date.now();
+          if (q === ultQR.q && ahora - ultQR.t < 6000) return;
+          ultQR = { q, t: ahora }; identificar({ qr: q });
+        }
+      } catch {}
     }, 350);
   } catch { set({ cam: false }); aviso("No pude abrir la cámara. Revisa el permiso o escribe el código", "e"); }
 }
