@@ -254,7 +254,7 @@ function aviso(t, tipo) { set({ msg: { t, tipo } }); }
 
 async function iniciar() {
   if (!Object.keys(localStorage).some(k => k.indexOf("fp_caja_token_") === 0)) { PON.t = 0; return set({ vista: "pin", carg: false, msg: null }); }
-  try { const yo = await api("/api/fp/caja/yo"); set({ yo, vista: "buscar" }); cargarHist(); }
+  try { const yo = await api("/api/fp/caja/yo"); set({ yo, vista: "buscar" }); cargarHist(); cargarNfc(); }
   catch (e) { set({ vista: "pin", carg: false, msg: e.status === 401 ? null : { t: "No se pudo entrar: " + e.message, tipo: "e" } }); }
 }
 
@@ -300,6 +300,7 @@ function pintar() {
         <input id="c6" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off">
         <div style="height:10px"></div><button data-a="buscar6">Buscar</button></div>
       <div id="hist">${histHtml()}</div>
+      ${nfcHtml()}
       <button class="link" data-a="salir">Cerrar sesión</button>`;
   } else if (S.vista === "socio") {
     const e = S.socio, meta = e.meta;
@@ -339,7 +340,57 @@ document.addEventListener("click", async ev => {
   else if (a === "salir") { localStorage.removeItem(TK); pararCam(); set({ vista: "pin", pin: "", socio: null, yo: null, msg: null }); }
   else if (a === "volver") { set({ vista: "buscar", socio: null, ident: null, msg: null }); cargarHist(); }
   else if (a === "sellar" || a === "canjear" || a === "cupon") accion(a);
+  else if (a === "nfcrotar" || a === "nfcgrabar" || a === "nfcreint") nfcAccion(a);
 });
+
+// ── Tarjeta NFC del local: rotar el código y grabar la tarjeta (solo Chrome de Android) ──
+const NFC_OK = "NDEFReader" in window;
+function hace(iso) {
+  if (!iso) return "nunca desde que se activó la rotación";
+  const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  return m < 60 ? "hace " + Math.max(1, m) + " min" : m < 1440 ? "hace " + Math.floor(m / 60) + " h" : "hace " + Math.floor(m / 1440) + " días";
+}
+function nfcHtml() {
+  if (!NFC_OK) return `<div class="card" style="margin-top:14px"><div style="font-weight:800;margin-bottom:4px">Tarjeta NFC del local</div><div class="sub" style="margin:0">Para rotar el código y grabar tarjetas abre esta app en Chrome de Android con el NFC activado.</div></div>`;
+  const rot = S.nfcInfo ? hace(S.nfcInfo.rotadoAt) : "…";
+  const viejo = S.nfcInfo && (!S.nfcInfo.rotadoAt || Date.now() - new Date(S.nfcInfo.rotadoAt).getTime() > 86400000);
+  return `<div class="card" style="margin-top:14px"><div style="font-weight:800;margin-bottom:4px">Tarjeta NFC del local</div>
+    <div class="sub" style="margin:0 0 10px">Último cambio de código: ${esc(rot)}${viejo ? " · conviene rotarlo hoy" : ""}.</div>
+    ${S.nfcMsg ? `<div class="msg ${S.nfcMsg.tipo === "ok" ? "g" : "e"}">${esc(S.nfcMsg.t)}</div>` : ""}
+    ${S.nfcPend ? `<button class="gold" data-a="nfcreint" ${S.nfcBusy ? "disabled" : ""}>Reintentar grabar la tarjeta</button><div style="height:8px"></div>` : ""}
+    <button data-a="nfcrotar" ${S.nfcBusy ? "disabled" : ""}>${S.nfcBusy ? "Acerca la tarjeta al celular…" : "Rotar código y grabar tarjeta"}</button>
+    <div style="height:8px"></div>
+    <button class="link" data-a="nfcgrabar" ${S.nfcBusy ? "disabled" : ""}>Grabar otra tarjeta con el código actual</button>
+    <div class="sub" style="margin:8px 0 0">Al rotar, las tarjetas viejas siguen funcionando 60 minutos. Después hay que grabarlas otra vez con el código nuevo.</div></div>`;
+}
+async function cargarNfc() {
+  if (!NFC_OK) return;
+  try { S.nfcInfo = await api("/api/fp/caja/nfc"); } catch {}
+  if (S.vista === "buscar") pintar();
+}
+async function escribirTarjeta(url) {
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 20000);
+  try { await new NDEFReader().write({ records: [{ recordType: "url", data: url }] }, { signal: ctl.signal }); }
+  finally { clearTimeout(to); }
+}
+async function nfcAccion(a) {
+  if (S.nfcBusy) return;
+  S.nfcMsg = null; S.nfcBusy = true; pintar();
+  try {
+    let url;
+    if (a === "nfcrotar") { const r = await api("/api/fp/caja/nfc-rotar", {}); url = r.url; S.nfcInfo = { codigo: r.codigo, url: r.url, rotadoAt: r.rotadoAt }; S.nfcPend = url; }
+    else if (a === "nfcgrabar") { const r = await api("/api/fp/caja/nfc"); url = r.url; S.nfcInfo = r; }
+    else url = S.nfcPend;
+    await escribirTarjeta(url);
+    if (S.nfcPend === url) S.nfcPend = null;
+    S.nfcMsg = { t: "Tarjeta grabada con el código actual ✓. Pruébala acercándola una vez.", tipo: "ok" }; FX.ok("Tarjeta grabada", "");
+  } catch (e) {
+    const abort = e && (e.name === "AbortError");
+    S.nfcMsg = { t: abort ? "No detecté la tarjeta. Acércala y vuelve a intentar." : e.status ? e.message : "No se pudo grabar: " + (e && e.message ? e.message : "error") + (S.nfcPend ? ". El código ya cambió: toca «Reintentar grabar»." : ""), tipo: "e" };
+    FX.err("No se grabó");
+  }
+  S.nfcBusy = false; pintar();
+}
 
 async function entrar() {
   if (S.pin.length !== 6 || busy) return; busy = true;
@@ -348,7 +399,7 @@ async function entrar() {
     const r = await api(`/api/fp/${slug}/caja/login`, { pin: S.pin, disp: disp() });
     S.pin = "";
     // Entra directo con lo que devolvió el login; los datos extra se completan después.
-    set({ carg: false, vista: "buscar", yo: { cajero: r.cajero, programa: r.programa }, msg: null }); cargarHist();
+    set({ carg: false, vista: "buscar", yo: { cajero: r.cajero, programa: r.programa }, msg: null }); cargarHist(); cargarNfc();
     api("/api/fp/caja/yo").then(yo => { if (S.vista === "buscar") S.yo = yo; }).catch(() => {});
   } catch (e) { S.pin = ""; set({ carg: false, msg: { t: e.message, tipo: "e" } }); }
   busy = false;
