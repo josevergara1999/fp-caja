@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><meta name="build" content="b20261211f"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
+<head><meta name="build" content="b20261211g"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://cvytwyvaxccbcpfqezlr.supabase.co; img-src 'self' data:; media-src blob: mediastream:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -15,7 +15,7 @@
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:Inter,-apple-system,Segoe UI,Roboto,Inter,sans-serif;-webkit-font-smoothing:antialiased}
 body{padding:0 0 env(safe-area-inset-bottom)}
 .hd{background:linear-gradient(135deg,#141f6e,#2f44d6);color:#fff;padding:calc(env(safe-area-inset-top) + 20px) 18px 62px}
-.hd .in{max-width:460px;margin:0 auto}
+.hd .in{max-width:460px;margin:0 auto}@media (min-width:900px) and (pointer:fine){.hd .in{max-width:620px}.wrap{max-width:620px!important}}
 .hd h1{font-size:22px;margin:0 0 3px;color:#fff}
 .hd .sub{color:#cfd6ff;font-size:14px;margin:0}
 .wrap{max-width:460px;margin:-44px auto 0;padding:0 16px 24px;position:relative}
@@ -342,8 +342,8 @@ function pintar() {
       <div class="card ${S.cam ? "" : "hide"}"><div class="vw"><video id="v" playsinline muted></video><div class="gd"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><u></u></div><div class="gt">Apunta al QR del cliente</div><div class="lz"><span></span>Leyendo código…</div></div>
         <button class="link" data-a="cerrarcam">Cerrar cámara</button></div>
       <button class="pri" data-a="cam" ${S.cam ? "style='display:none'" : ""}>${ic("scan")} Escanear QR del cliente</button>
-      <div class="card" style="margin-top:14px"><div class="sub" style="margin-bottom:8px">O escribe su código de 6 dígitos</div>
-        <input id="c6" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off">
+      <div class="card" style="margin-top:14px"><div class="sub" style="margin-bottom:8px">Escribe su código de 6 dígitos o pasa su QR por el lector</div>
+        <input id="c6" inputmode="numeric" placeholder="••••••" autocomplete="off" autofocus>
         <div style="height:10px"></div><button data-a="buscar6">Buscar</button></div>
       <div id="hist">${histHtml()}</div>
       ${nfcHtml()}
@@ -376,11 +376,12 @@ function pintar() {
       ${e.puedeCanjear ? `<button class="gold" data-a="canjear">${ic("gift")} Canjear premio</button><div style="height:10px"></div>` : ""}`)}
       <button data-a="volver">Atender a otro cliente</button>`;
   }
-  poner(h, S.vista === "cargando", () => { if (S.vista === "buscar" && S.cam) arrancarCam(); if (S.vista === "socio" && S.socio && S.socio.porMonto && !S.monto) { const m = document.getElementById("monto"); if (m) m.focus(); } });
+  poner(h, S.vista === "cargando", () => { if (S.vista === "buscar" && S.cam) arrancarCam(); if (S.vista === "buscar" && !S.cam && matchMedia("(pointer:fine)").matches) { const c = document.getElementById("c6"); if (c) c.focus(); } if (S.vista === "socio" && S.socio && S.socio.porMonto && !S.monto) { const m = document.getElementById("monto"); if (m) m.focus(); } });
 }
 document.addEventListener("input", e => {
   if (!e.target) return;
-  if (e.target.id === "nota") S.nota = e.target.value;
+  if (e.target.id === "c6") { const v = e.target.value; if (!/^\s*F/i.test(v)) { const d = v.replace(/\D/g, "").slice(0, 6); if (d !== v) e.target.value = d; } }
+  else if (e.target.id === "nota") S.nota = e.target.value;
   else if (e.target.id === "monto") {
     const n = parseInt(e.target.value.replace(/\D/g, "").slice(0, 8), 10) || 0;
     S.monto = n ? String(n) : ""; e.target.value = n ? $$(n) : ""; pedirPreview();
@@ -399,12 +400,37 @@ document.addEventListener("click", async ev => {
   } else if (a === "cam") { S.msg = null; set({ cam: true }); }
   else if (a === "vernota") { S.verNota = true; pintar(); const n = document.getElementById("nota"); if (n) n.focus(); }
   else if (a === "cerrarcam") { pararCam(); set({ cam: false }); }
-  else if (a === "buscar6") { const v = ($("#c6").value || "").replace(/\D/g, ""); identificar({ codigo6: v }); }
+  else if (a === "buscar6") buscarEntrada();
   else if (a === "salir") { localStorage.removeItem(TK); pararCam(); set({ vista: "pin", pin: "", socio: null, yo: null, msg: null }); }
   else if (a === "volver") { set({ vista: "buscar", socio: null, ident: null, msg: null }); cargarHist(); }
   else if (a === "sellar" || a === "canjear" || a === "cupon" || a === "compra") accion(a);
   else if (a === "canjear-giftcard" || a === "canjear-descuento") accion("canjear", a.split("-")[1]);
   else if (a === "nfcrotar" || a === "nfcgrabar" || a === "nfcreint") nfcAccion(a);
+});
+
+// ── PC de caja: teclado y lector de códigos (el lector escribe el QR como teclado y pulsa Enter) ──
+function buscarEntrada() {
+  const c = $("#c6"); if (!c) return;
+  const raw = (c.value || "").trim(); c.value = "";
+  if (/^FP1\./i.test(raw)) return identificar({ qr: "FP1." + raw.slice(4) });
+  const d = raw.replace(/\D/g, "");
+  if (d.length !== 6) { aviso("Escribe los 6 dígitos del código o pasa el QR por el lector", "e"); return c.focus(); }
+  identificar({ codigo6: d });
+}
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target, escribiendo = t && /^(INPUT|TEXTAREA)$/.test(t.tagName);
+  if (S.vista === "pin") {
+    if (/^\d$/.test(e.key)) { e.preventDefault(); const b = document.querySelector('[data-k="' + e.key + '"]'); if (b) b.click(); }
+    else if (e.key === "Backspace") { e.preventDefault(); const b = document.querySelector('[data-k="b"]'); if (b) b.click(); }
+    else if (e.key === "Enter") { e.preventDefault(); entrar(); }
+  } else if (S.vista === "buscar" && !S.cam) {
+    if (t && t.id === "c6") { if (e.key === "Enter") { e.preventDefault(); buscarEntrada(); } }
+    else if (!escribiendo && e.key.length === 1) { const c = $("#c6"); if (c) c.focus(); }
+  } else if (S.vista === "socio") {
+    if (t && t.id === "monto" && e.key === "Enter") { e.preventDefault(); accion("compra"); }
+    else if (e.key === "Escape" && !busy) { const b = document.querySelector('[data-a="volver"]'); if (b) b.click(); }
+  }
 });
 
 // ── Tarjeta NFC del local: rotar el código y grabar la tarjeta (solo Chrome de Android) ──
