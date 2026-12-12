@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><meta name="build" content="b20261211c"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
+<head><meta name="build" content="b20261211d"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://cvytwyvaxccbcpfqezlr.supabase.co; img-src 'self' data:; media-src blob: mediastream:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -270,7 +270,10 @@ function vence(iso) {
 function cuponesHtml(e) {
   const L = (e.cupones || []).filter(c => c.vigente);
   if (!L.length) return "";
-  return L.map(c => `<div style="background:#e3f6ee;color:var(--ok);border-radius:16px;padding:12px 16px;margin-bottom:14px"><div style="font-size:20px;font-weight:800">${c.porcentaje || ""}% de descuento</div><div style="font-size:14px;margin-top:2px">${esc(NOMBRE_CUPON[c.tipo] || c.tipo)} · ${esc(vence(c.vence_at))} · se aplica solo</div></div>`).join("");
+  L.sort((a, b) => (b.porcentaje || 0) - (a.porcentaje || 0));
+  const c = L[0], otros = L.slice(1);
+  const resto = otros.length ? `<div style="font-size:13px;margin-top:6px;color:#5b6b64">Si vence, queda el ${otros.map(o => (o.porcentaje || "") + "% de " + (NOMBRE_CUPON[o.tipo] || o.tipo).toLowerCase()).join(" y el ")}</div>` : "";
+  return `<div style="background:#e3f6ee;color:var(--ok);border-radius:16px;padding:12px 16px;margin-bottom:14px"><div style="font-size:20px;font-weight:800">${c.porcentaje || ""}% de descuento</div><div style="font-size:14px;margin-top:2px">${esc(NOMBRE_CUPON[c.tipo] || c.tipo)} · ${esc(vence(c.vence_at))} · se aplica solo</div>${resto}</div>`;
 }
 function previewHtml() {
   const p = S.prev;
