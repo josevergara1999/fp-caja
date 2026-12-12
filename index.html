@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><meta name="build" content="b20261211e"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
+<head><meta name="build" content="b20261211f"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://cvytwyvaxccbcpfqezlr.supabase.co; img-src 'self' data:; media-src blob: mediastream:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -363,17 +363,17 @@ function pintar() {
       ${!e.porMonto && cu ? `<div class="card"><span class="tag ${cu.estado === "activo" ? "a" : "u"}">${cu.estado === "activo" ? "DESCUENTO DISPONIBLE" : "Descuento " + esc(cu.estado)}</span>
         <div style="margin:8px 0 12px">${esc(cu.descripcion || "Descuento de bienvenida")}</div>
         ${cu.estado === "activo" ? `<button class="gold" data-a="cupon">Aplicar descuento de bienvenida</button>` : ""}</div>` : ""}
-      ${e.porMonto ? `<div class="card"><label for="monto" style="display:block;font-weight:800;font-size:20px;text-align:center;margin-bottom:10px">Total</label>
+      ${e.porMonto && !e.puedeSellar && !e.puedeCanjear ? `<div class="card" style="border:2px solid var(--mal);text-align:center"><div style="font-weight:800;font-size:20px;color:var(--mal)">Ya sumó sellos hoy</div><div style="font-size:17px;margin-top:6px">No puede sumar sellos ni registrar otra compra por ${falta(e.faltanMin)}.</div></div>` : ""}
+      ${e.porMonto && (e.puedeSellar || e.puedeCanjear) ? `<div class="card"><label for="monto" style="display:block;font-weight:800;font-size:20px;text-align:center;margin-bottom:10px">Total</label>
         <input id="monto" inputmode="numeric" autocomplete="off" placeholder="$0" value="${S.monto ? esc($$(montoNum())) : ""}" style="letter-spacing:0;font-size:40px;font-weight:800;padding:18px">
         <div id="prev" style="margin-top:14px">${previewHtml()}</div>
         ${S.nota || S.verNota ? `<textarea id="nota" rows="2" maxlength="300" placeholder="Nota (opcional)" style="margin-top:14px;width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:2px solid var(--bd)">${esc(S.nota || "")}</textarea>` : `<button class="link" data-a="vernota" style="margin-top:6px">+ Agregar una nota (opcional)</button>`}</div>
-        <button class="ok" id="regc" data-a="compra" style="font-size:22px;padding:20px" ${S.prev && !S.prev.error && montoNum() ? "" : "disabled"}>${ic("plus")} Confirmar compra</button><div style="height:10px"></div>`
-      : `<div class="card"><label style="display:block;font-weight:600;margin:0 0 6px">${ic("note")} Detalle de la compra (opcional)</label>
+        <button class="ok" id="regc" data-a="compra" style="font-size:22px;padding:20px" ${S.prev && !S.prev.error && montoNum() ? "" : "disabled"}>${ic("plus")} Confirmar compra</button><div style="height:10px"></div>` : (e.porMonto ? "" : `<div class="card"><label style="display:block;font-weight:600;margin:0 0 6px">${ic("note")} Detalle de la compra (opcional)</label>
         <textarea id="nota" rows="2" maxlength="300" placeholder="Ej: bolsa de alimento 15 kg y un juguete" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:2px solid var(--bd)">${esc(S.nota || "")}</textarea>
         <div class="sub" style="margin:6px 0 0">Se guarda junto con el sello, el premio o el descuento.</div></div>
       ${e.puedeCanjear ? "" : `<button class="ok" data-a="sellar" ${e.puedeSellar ? "" : "disabled"}>${e.puedeSellar ? ic("plus") + " Sumar sello" : "Ya sumó hace poco: faltan " + falta(e.faltanMin)}</button>
       <div style="height:10px"></div>`}
-      ${e.puedeCanjear ? `<button class="gold" data-a="canjear">${ic("gift")} Canjear premio</button><div style="height:10px"></div>` : ""}`}
+      ${e.puedeCanjear ? `<button class="gold" data-a="canjear">${ic("gift")} Canjear premio</button><div style="height:10px"></div>` : ""}`)}
       <button data-a="volver">Atender a otro cliente</button>`;
   }
   poner(h, S.vista === "cargando", () => { if (S.vista === "buscar" && S.cam) arrancarCam(); if (S.vista === "socio" && S.socio && S.socio.porMonto && !S.monto) { const m = document.getElementById("monto"); if (m) m.focus(); } });
