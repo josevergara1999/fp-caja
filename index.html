@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><meta name="build" content="b20261211g"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
+<head><meta name="build" content="b20261212a"><script>(function(){try{var m=document.querySelector('meta[name=build]').content;fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var x=t.match(/name="build" content="([^"]+)"/);if(x&&x[1]!==m&&!sessionStorage.getItem("fpb_"+x[1])){sessionStorage.setItem("fpb_"+x[1],"1");location.replace(location.pathname+"?v="+x[1])}}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://cvytwyvaxccbcpfqezlr.supabase.co; img-src 'self' data:; media-src blob: mediastream:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -412,7 +412,7 @@ document.addEventListener("click", async ev => {
 function buscarEntrada() {
   const c = $("#c6"); if (!c) return;
   const raw = (c.value || "").trim(); c.value = "";
-  if (/^FP1\./i.test(raw)) return identificar({ qr: "FP1." + raw.slice(4) });
+  if (/^FP2\.\d{6}$/i.test(raw)) return identificar({ qr: "FP2." + raw.slice(4) });
   const d = raw.replace(/\D/g, "");
   if (d.length !== 6) { aviso("Escribe los 6 dígitos del código o pasa el QR por el lector", "e"); return c.focus(); }
   identificar({ codigo6: d });
@@ -526,6 +526,7 @@ async function accion(a, opcion) {
     const falta = 500 - (Date.now() - t0); if (falta > 0) await new Promise(r => setTimeout(r, falta));
     const m = r.ok === false ? motivo(r) : null;
     S.socio = r.estado || S.socio;
+    if (r.estado && r.estado.socio && r.estado.socio.codigo6) S.ident = { codigo6: r.estado.socio.codigo6 }; // el código se renovó al usarse
     if (!m) { S.nota = ""; if (a === "compra") { S.monto = ""; S.prev = null; S.clave = crypto.randomUUID(); } }
     if (!m) cargarHist();
     if (m) FX.err(m);
@@ -557,7 +558,7 @@ async function arrancarCam() {
       if (busy || !$("#v")) return;
       try {
         const r = await det.detect($("#v"));
-        if (r[0] && /^FP1\./.test(r[0].rawValue)) {
+        if (r[0] && /^FP2\.\d{6}$/.test(r[0].rawValue)) {
           const q = r[0].rawValue, ahora = Date.now();
           if (q === ultQR.q && ahora - ultQR.t < 6000) return;
           ultQR = { q, t: ahora }; identificar({ qr: q });
